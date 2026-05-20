@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MSB Vendor Co-op · Mainstream Boutique</title>
+<style>
+  #password-gate {
+    position: fixed; inset: 0;
+    background: var(--cream, #f5f0eb);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9999;
+  }
+  .gate-box {
+    background: white;
+    border: 1px solid #e0d8d4;
+    border-radius: 8px;
+    padding: 48px 40px;
+    text-align: center;
+    width: 360px;
+  }
+  .gate-box h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; color: #3a3535;
+    margin-bottom: 6px;
+  }
+  .gate-box p {
+    font-size: 13px; color: #6b6363;
+    margin-bottom: 24px; line-height: 1.6;
+  }
+  .gate-input {
+    width: 100%;
+    border: 1px solid #e0d8d4;
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    color: #3a3535;
+    margin-bottom: 12px;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .gate-input:focus { border-color: #c9736a; }
+  .gate-btn {
+    width: 100%;
+    background: #c9736a; color: white; border: none;
+    padding: 10px; border-radius: 4px;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    cursor: pointer; font-family: 'Inter', sans-serif;
+  }
+  .gate-btn:hover { background: #b5635a; }
+  .gate-error {
+    font-size: 12px; color: #c9736a;
+    margin-top: 8px; display: none;
+  }
+</style>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --cream: #f5f0eb;
+    --rose: #c9736a;
+    --rose-light: #e8a89f;
+    --rose-bg: #f0d5d0;
+    --dark: #3a3535;
+    --mid: #6b6363;
+    --border: #e0d8d4;
+    --white: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    background: var(--cream);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px;
+    height: 52px;
+    z-index: 100;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-brand { font-weight: 600; color: var(--dark); font-family: 'Playfair Display', serif; font-size: 13px; letter-spacing: 0.04em; text-transform: none; }
+
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--mid); text-decoration: none; font-weight: 500;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--rose); }
+
+  .nav-cta {
+    background: var(--rose); color: white; border: none;
+    padding: 7px 18px; border-radius: 3px;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
+    text-transform: uppercase; cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: #b5635a; }
+
+  /* PAGES */
+  .page { display: none; padding-top: 52px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ===================== HOME PAGE ===================== */
+
+  /* HERO */
+  .hero {
+    background: var(--rose-bg);
+    padding: 72px 48px 64px;
+    max-width: 860px;
+    margin: 0 auto 0;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .hero-eyebrow {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--rose);
+    margin-bottom: 16px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px; font-weight: 700;
+    line-height: 1.1; color: var(--dark);
+    margin-bottom: 20px;
+  }
+
+  .hero h1 em { font-style: italic; color: var(--rose); }
+
+  .hero-sub {
+    font-size: 16px; color: var(--mid); max-width: 560px;
+    line-height: 1.7; margin-bottom: 28px;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: var(--rose);
+    color: white;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 3px;
+  }
+
+  /* STATS */
+  .stats-row {
+    max-width: 860px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 32px;
+    background: white;
+    overflow: hidden;
+  }
+
+  .stat {
+    padding: 28px 24px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat:last-child { border-right: none; }
+
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px; font-weight: 700;
+    color: var(--rose); line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 11px; font-weight: 500;
+    color: var(--mid); letter-spacing: 0.04em;
+    text-transform: uppercase; line-height: 1.4;
+  }
+
+  /* SECTION WRAPPER */
+  .section {
+    max-width: 860px; margin: 0 auto;
+    padding: 56px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section:last-of-type { border-bottom: none; }
+
+  .section-label {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--rose); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px; font-weight: 700;
+    color: var(--dark); margin-bottom: 8px; line-height: 1.2;
+  }
+
+  .section-intro {
+    color: var(--mid); font-size: 15px;
+    max-width: 580px; margin-bottom: 32px; line-height: 1.7;
+  }
+
+  /* HOW IT WORKS - cycle */
+  .cycle {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 1px; background: var(--border);
+    border: 1px solid var(--border); border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .cycle-node {
+    background: white; padding: 24px 20px;
+    text-align: center;
+  }
+
+  .cycle-icon {
+    width: 40px; height: 40px;
+    background: var(--rose-bg);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 12px;
+    font-size: 18px;
+  }
+
+  .cycle-node h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px; font-weight: 600;
+    color: var(--rose); margin-bottom: 6px;
+  }
+
+  .cycle-node p {
+    font-size: 12px; color: var(--mid); line-height: 1.5;
+  }
+
+  /* BENEFITS */
+  .benefits-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .benefit-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: 8px; padding: 24px 20px;
+  }
+
+  .benefit-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px; color: var(--rose);
+    margin-bottom: 6px;
+  }
+
+  .benefit-card p {
+    font-size: 13px; color: var(--mid); line-height: 1.6;
+  }
+
+  /* RESULTS TABLE */
+  .results-table {
+    width: 100%; border-collapse: collapse;
+    background: white; border-radius: 8px;
+    overflow: hidden; border: 1px solid var(--border);
+  }
+
+  .results-table th {
+    background: var(--dark); color: white;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 12px 16px; text-align: left;
+  }
+
+  .results-table td {
+    padding: 14px 16px; font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--dark);
+  }
+
+  .results-table tr:last-child td { border-bottom: none; }
+  .results-table tr:hover td { background: var(--cream); }
+
+  .growth-tag {
+    background: var(--rose); color: white;
+    font-size: 11px; font-weight: 700;
+    padding: 3px 8px; border-radius: 3px;
+    display: inline-block;
+  }
+
+  .takeaway-bar {
+    background: var(--rose-bg);
+    border-left: 3px solid var(--rose);
+    padding: 16px 20px; margin-top: 20px;
+    border-radius: 0 6px 6px 0;
+    font-size: 14px; color: var(--dark); font-style: italic;
+  }
+
+  /* FIT SECTION */
+  .fit-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+
+  .fit-card {
+    border-radius: 8px; padding: 28px 24px;
+  }
+
+  .fit-card.yes { background: var(--rose-bg); }
+  .fit-card.no { background: var(--dark); }
+
+  .fit-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; margin-bottom: 16px;
+  }
+
+  .fit-card.yes h3 { color: var(--rose); }
+  .fit-card.no h3 { color: white; }
+
+  .fit-list { list-style: none; }
+  .fit-list li {
+    font-size: 13px; padding: 6px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.08);
+    line-height: 1.5;
+  }
+  .fit-card.no .fit-list li { border-color: rgba(255,255,255,0.1); color: #c8c0bc; }
+  .fit-list li:last-child { border-bottom: none; }
+  .fit-list li::before { content: '— '; color: var(--rose); font-weight: 600; }
+  .fit-card.no .fit-list li::before { color: #c8c0bc; }
+
+  /* CTA BLOCK */
+  .cta-block {
+    background: var(--dark); border-radius: 8px;
+    padding: 48px; text-align: center;
+    margin: 0 auto; max-width: 860px;
+    margin-bottom: 64px;
+  }
+
+  .cta-block h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; color: white; margin-bottom: 10px;
+  }
+
+  .cta-block p {
+    color: #c8c0bc; font-size: 14px; margin-bottom: 24px;
+  }
+
+  .cta-email {
+    color: var(--rose-light); font-size: 16px;
+    font-weight: 500; text-decoration: none;
+    display: block; margin-bottom: 20px;
+    font-family: 'Playfair Display', serif; font-style: italic;
+  }
+
+  .cta-btn {
+    background: var(--rose); color: white; border: none;
+    padding: 12px 32px; border-radius: 3px;
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    cursor: pointer; font-family: 'Inter', sans-serif;
+    text-decoration: none; display: inline-block;
+    transition: background 0.2s;
+  }
+  .cta-btn:hover { background: #b5635a; }
+
+  /* ===================== INNER PAGES ===================== */
+  .inner-hero {
+    background: var(--rose-bg);
+    padding: 56px 48px 48px;
+    max-width: 860px; margin: 0 auto;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .inner-hero .eyebrow {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--rose); margin-bottom: 12px;
+  }
+
+  .inner-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px; font-weight: 700;
+    line-height: 1.15; color: var(--dark);
+    margin-bottom: 12px;
+  }
+
+  .inner-hero p {
+    font-size: 15px; color: var(--mid);
+    max-width: 520px; line-height: 1.7;
+  }
+
+  .inner-content {
+    max-width: 860px; margin: 0 auto;
+    padding: 48px 0 80px;
+  }
+
+  .content-block {
+    margin-bottom: 48px;
+    padding-bottom: 48px;
+    border-bottom: 1px solid var(--border);
+  }
+  .content-block:last-child { border-bottom: none; margin-bottom: 0; }
+
+  .content-block h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; color: var(--dark);
+    margin-bottom: 12px;
+  }
+
+  .content-block p {
+    color: var(--mid); font-size: 14px;
+    line-height: 1.75; margin-bottom: 12px;
+    max-width: 660px;
+  }
+
+  /* Steps */
+  .steps { display: flex; flex-direction: column; gap: 0; }
+
+  .step {
+    display: flex; gap: 24px; align-items: flex-start;
+    padding: 20px 0; border-bottom: 1px solid var(--border);
+  }
+  .step:last-child { border-bottom: none; }
+
+  .step-num {
+    width: 32px; height: 32px; min-width: 32px;
+    background: var(--rose); color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .step-body h4 {
+    font-weight: 600; color: var(--dark);
+    font-size: 14px; margin-bottom: 4px;
+  }
+
+  .step-body p {
+    font-size: 13px; color: var(--mid);
+    margin: 0; line-height: 1.6;
+  }
+
+  /* Commitment cards */
+  .commit-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  }
+
+  .commit-card {
+    background: white; border: 1px solid var(--border);
+    border-radius: 8px; padding: 24px;
+  }
+
+  .commit-card .commit-icon {
+    font-size: 22px; margin-bottom: 10px;
+  }
+
+  .commit-card h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; color: var(--rose);
+    margin-bottom: 6px;
+  }
+
+  .commit-card p {
+    font-size: 13px; color: var(--mid); line-height: 1.6; margin: 0;
+  }
+
+  /* About stats */
+  .about-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .about-stat {
+    background: white; border: 1px solid var(--border);
+    border-radius: 8px; padding: 24px; text-align: center;
+  }
+
+  .about-stat .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px; color: var(--rose); font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .about-stat .lbl {
+    font-size: 11px; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--mid); font-weight: 500;
+  }
+
+  footer {
+    background: var(--cream);
+    border-top: 1px solid var(--border);
+    text-align: center; padding: 24px;
+    font-size: 11px; color: var(--mid);
+    letter-spacing: 0.04em;
+  }
+
+  /* padding for inner page sections */
+  .page-inner { padding: 0 48px; }
+</style>
+</head>
+<body>
+
+<div id="password-gate">
+  <div class="gate-box">
+    <h2>Mainstream Boutique</h2>
+    <p>This site is private. Enter the access code provided by your Mainstream Boutique contact to continue.</p>
+    <input class="gate-input" type="password" id="gate-input" placeholder="Enter access code" onkeydown="if(event.key==='Enter')checkPassword()">
+    <button class="gate-btn" onclick="checkPassword()">Access Site</button>
+    <div class="gate-error" id="gate-error">Incorrect code. Please try again.</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Mainstream Boutique · Vendor Co-op</div>
+  <div class="nav-links">
+    <a onclick="showPage('home')" class="active" id="nav-home">Overview</a>
+    <a onclick="showPage('apply')" id="nav-apply">How to Apply</a>
+  </div>
+</nav>
+
+<!-- =================== HOME PAGE =================== -->
+<div class="page active" id="page-home">
+  <div style="padding: 0 48px;">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-eyebrow">Mainstream Boutique Franchising · MSB Co-op</div>
+      <h1>An <em>exclusive</em> partnership<br>built for growth.</h1>
+      <p class="hero-sub">The MSB Vendor Co-op is a curated inner-circle of brand partners who fill our core product assortment across 55+ franchise boutiques. Spots are intentionally limited to the vendors we want to become category leaders. You're here because we believe you belong in it.</p>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-num">55+</div>
+        <div class="stat-label">Franchise Boutiques</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">24</div>
+        <div class="stat-label">States &amp; Growing</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">1M+</div>
+        <div class="stat-label">Social Followers</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">593%</div>
+        <div class="stat-label">Top Vendor Growth</div>
+      </div>
+    </div>
+
+    <!-- HOW IT WORKS -->
+    <div class="section">
+      <div class="section-label">How It Works</div>
+      <h2>One system. Every stakeholder wins.</h2>
+      <p class="section-intro">The co-op aligns purchasing power, marketing, and incentives across Mainstream, vendors, and franchisees — so everyone grows together.</p>
+      <div class="cycle">
+        <div class="cycle-node">
+          <div class="cycle-icon">🎯</div>
+          <h4>Product Selection</h4>
+          <p>Our buying team previews your line first, selects recommended products, and builds franchisee excitement before market.</p>
+        </div>
+        <div class="cycle-node">
+          <div class="cycle-icon">🛍️</div>
+          <h4>Priority Purchasing</h4>
+          <p>Franchisees buy from co-op vendors first each season, guaranteeing your brand anchors the core assortment.</p>
+        </div>
+        <div class="cycle-node">
+          <div class="cycle-icon">📣</div>
+          <h4>Marketing Support</h4>
+          <p>You send samples. We style, shoot, and push your products across national and local channels.</p>
+        </div>
+        <div class="cycle-node">
+          <div class="cycle-icon">💰</div>
+          <h4>Rebates &amp; Incentives</h4>
+                      <p>Vendors pay a 12% quarterly rebate to the co-op, which flows back to franchisees based on their purchase volume that season — driving higher incentive to franchisees who do higher volume with you.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- BENEFITS -->
+    <div class="section">
+      <div class="section-label">Vendor Benefits</div>
+      <h2>What you get out of it.</h2>
+      <p class="section-intro">Core vendor status isn't just a label. It comes with real, structural advantages that compound over time.</p>
+      <div class="benefits-grid">
+        <div class="benefit-card">
+          <h4>Volume Growth</h4>
+          <p>Historically, our co-op vendors have seen 61%–201% growth in Year 1, and up to 593% over time.</p>
+        </div>
+        <div class="benefit-card">
+          <h4>Reliable Sales</h4>
+          <p>Consistent, predictable order volume — a meaningful advantage in an unstable retail environment.</p>
+        </div>
+        <div class="benefit-card">
+          <h4>Marketing Exposure</h4>
+          <p>Your products appear in our e-commerce, in-store displays, and across 1M+ social followers.</p>
+        </div>
+        <div class="benefit-card">
+          <h4>Simplified Selling</h4>
+          <p>We help sell your line to our franchisees. Lower selling costs, less rep time, cleaner process.</p>
+        </div>
+        <div class="benefit-card">
+          <h4>Reduced Risk</h4>
+          <p>Unpaid franchisee invoices are deducted from rebates — your financial exposure is built-in protected.</p>
+        </div>
+        <div class="benefit-card">
+          <h4>Strategic Partnership</h4>
+          <p>Work directly with our buying team on seasonal selections, line extensions, and franchisee engagement.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="section">
+      <div class="section-label">Proven Results</div>
+      <h2>The data speaks for itself.</h2>
+      <p class="section-intro">Joining the co-op has a compounding effect. Here's what it's done for our current core vendors.</p>
+      <table class="results-table">
+        <thead>
+          <tr>
+            <th>Vendor</th>
+            <th>Pre Co-op</th>
+            <th>Year 1 in Co-op</th>
+            <th>2024 Sales</th>
+            <th>Growth (Y1 → 2024)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Vendor A</td>
+            <td>$106,066</td>
+            <td>$231,459</td>
+            <td>$1,604,618</td>
+            <td><span class="growth-tag">+593%</span></td>
+          </tr>
+          <tr>
+            <td>Vendor B</td>
+            <td>$50,789</td>
+            <td>$152,996</td>
+            <td>$821,029</td>
+            <td><span class="growth-tag">+427%</span></td>
+          </tr>
+          <tr>
+            <td>Vendor C</td>
+            <td>$84,288</td>
+            <td>$136,013</td>
+            <td>$228,252</td>
+            <td><span class="growth-tag">+68%</span></td>
+          </tr>
+          <tr>
+            <td>Vendor D</td>
+            <td>$83,232</td>
+            <td>$141,762</td>
+            <td>$339,020</td>
+            <td><span class="growth-tag">+139%</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="takeaway-bar">Every co-op vendor grew significantly in Year 1 — and growth has continued compounding since. This isn't a short-term bump. It's a structural advantage.</div>
+    </div>
+
+    <!-- FIT -->
+    <div class="section">
+      <div class="section-label">Is This a Fit?</div>
+      <h2>We're selective. So should you be.</h2>
+      <p class="section-intro">The co-op works because both sides are committed to growth. Here's how to know if this is right for your brand.</p>
+      <div class="fit-grid">
+        <div class="fit-card yes">
+          <h3>A great fit if you:</h3>
+          <ul class="fit-list">
+            <li>Are eager to grow and have the capacity to do so</li>
+            <li>Want access to Mainstream's loyal, engaged audience</li>
+            <li>Value long-term, strategic relationships over transactional ones</li>
+            <li>Find the rebate structure works for your business model</li>
+          </ul>
+        </div>
+        <div class="fit-card no">
+          <h3>Not a fit if you:</h3>
+          <ul class="fit-list">
+            <li>Lack the capacity or desire to scale</li>
+            <li>Prefer short-term or transactional relationships</li>
+            <li>Are focused on maintaining, not growing</li>
+            <li>Don't find the rebate model financially viable</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /padding wrapper -->
+
+  <!-- CTA -->
+  <div style="padding: 0 48px;">
+    <div class="cta-block">
+      <h2>Ready to explore the partnership?</h2>
+      <p>Reach out directly to our buying team. We'll discuss fit, walk you through the agreement, and take it from there.</p>
+      <a href="mailto:jmelcher@mainstreamboutique.com" class="cta-email">jmelcher@mainstreamboutique.com</a>
+    </div>
+  </div>
+
+  <footer>Mainstream Boutique · MSB Vendor Co-op · Confidential — Shared by Invitation Only</footer>
+</div>
+
+<!-- =================== ABOUT PAGE =================== -->
+<div class="page" id="page-about">
+  <div class="page-inner">
+    <div class="inner-hero">
+      <div class="eyebrow">About Mainstream Boutique</div>
+      <h1>35 years of fashion retail,<br>built to scale.</h1>
+      <p>Founded in 1991, Mainstream Boutique is a national boutique fashion franchise built on love.</p>
+    </div>
+    <div class="inner-content">
+
+      <div class="about-grid">
+        <div class="about-stat"><div class="num">1991</div><div class="lbl">Founded</div></div>
+        <div class="about-stat"><div class="num">55+</div><div class="lbl">Locations</div></div>
+        <div class="about-stat"><div class="num">24</div><div class="lbl">States</div></div>
+        <div class="about-stat"><div class="num">200+</div><div class="lbl">Target by 2030</div></div>
+        <div class="about-stat"><div class="num">1M+</div><div class="lbl">Social Followers</div></div>
+        <div class="about-stat"><div class="num">4.3M+</div><div class="lbl">Monthly Post Reach</div></div>
+      </div>
+
+      <div class="content-block">
+        <h3>Our Story</h3>
+        <p>Mainstream Boutique was founded in 1991 by Marie DeNicola — who launched the business from a basement in Minnesota with $4,500 and a conviction that the women in her community deserved to be loved, not sold to. Marie's story gained national attention when she appeared on The Oprah Winfrey Show, spotlighting both her entrepreneurial journey and Mainstream's mission to help women look their best and, most importantly, feel loved.</p>
+        <p>Marie still personally approves every new vendor today. The brand has never been recapitalized — it's still owned and run by the family she raised in this business.</p>
+        <p>Today, with 55+ franchise boutiques across 24 states, recognition in Entrepreneur's Franchise 500, and a clear path to 200+ locations by 2030, Mainstream is one of the fastest-growing women's fashion franchises in the country.</p>
+      </div>
+
+      <div class="content-block">
+        <h3>What Makes Mainstream Different</h3>
+        <p><strong>Signature Styling Experience.</strong> Our franchisees and stylists are trained in body type and body architecture styling — helping every customer find pieces that fit and flatter authentically. It's not grab-it-off-the-rack. It's a personalized styling session that builds trust and keeps customers coming back.</p>
+        <p><strong>Mac and Me — exclusive to Mainstream.</strong> Founded in 2014 on the love between mother and daughter, Mac and Me is our proprietary brand, available only at Mainstream Boutique stores. From exclusive denim to made-in-the-USA jewelry and hand-drawn graphic tees, it's a product line no competitor can carry — and a reason customers come back specifically for it.</p>
+        <p><strong>Influenced, not dictated.</strong> We don't tell franchisees what to carry — we influence their buying through curated recommendations, prebuilt sample assortments, trend forecasting, and an internal buying site. The result is a shopping experience that feels personal and community-rooted, not corporate. The co-op brings brand consistency to that model by anchoring every store's core assortment with a select group of trusted vendor partners.</p>
+      </div>
+
+      <div class="content-block">
+        <h3>The Customer Who Shops Here</h3>
+        <p>Real women. Real bodies. Real budgets. The Mainstream customer isn't shopping once a season — she's coming back monthly. She has a relationship with her stylist. She was greeted by name. She left feeling like the store was built for her.</p>
+        <p>Our stores run trunk shows, charity nights, and personal styling appointments. They become the social anchor of their towns. The "You Are So Loved"® trademark isn't just a tagline — it's the operating standard for how every customer interaction is run. That emotional loyalty is what makes your product land differently here than it would at any other retailer.</p>
+      </div>
+
+      <div class="content-block">
+        <h3>Our Digital Footprint</h3>
+        <p>Mainstream's marketing reach is a meaningful asset for co-op vendors. Your products don't just sell in stores — they're featured across our national channels, driven by a team producing content daily across every major platform.</p>
+        <div class="benefits-grid" style="margin-top:20px;">
+          <div class="benefit-card"><h4>1M+ Followers</h4><p>Across all Mainstream social accounts network-wide.</p></div>
+          <div class="benefit-card"><h4>4.3M+ Monthly Reach</h4><p>Average post reach across the franchise network.</p></div>
+          <div class="benefit-card"><h4>300K+ Email Subscribers</h4><p>Direct-to-consumer email reach for product launches and promotions.</p></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <footer>Mainstream Boutique · MSB Vendor Co-op · Confidential — Shared by Invitation Only</footer>
+</div>
+
+<!-- =================== HOW IT WORKS PAGE =================== -->
+<div class="page" id="page-how">
+  <div class="page-inner">
+    <div class="inner-hero">
+      <div class="eyebrow">How the Co-op Works</div>
+      <h1>A system that aligns<br>everyone on growth.</h1>
+      <p>The co-op was built in 2017 to solve a real problem — fragmented purchasing, diluted brand identity, and overwhelmed franchisees. It works because every party has skin in the game.</p>
+    </div>
+    <div class="inner-content">
+
+      <div class="content-block">
+        <h3>The Origin</h3>
+        <p>In 2017, Mainstream had 500+ approved vendors. Franchisees were overwhelmed, the brand story was diluted, and no single vendor had enough volume to build a real partnership. The solution was the co-op: concentrate purchasing with a core group, simplify franchisee buying, and strengthen the brand.</p>
+        <p>The result was an immediate improvement — and a vendor growth story that's been compounding ever since.</p>
+      </div>
+
+      <div class="content-block">
+        <h3>The Cycle</h3>
+        <div class="cycle" style="margin-top: 8px;">
+          <div class="cycle-node">
+            <div class="cycle-icon">🎯</div>
+            <h4>Product Selection</h4>
+            <p>Our buying team sees your line ahead of market. They select recommended products, do live videos to build franchisee excitement, and pre-populate our POS system with co-op items.</p>
+          </div>
+          <div class="cycle-node">
+            <div class="cycle-icon">🛍️</div>
+            <h4>Priority Purchasing</h4>
+            <p>Franchisees buy co-op vendors first each season before filling in from non-co-op vendors. This guarantees your brand anchors the core product mix in every store.</p>
+          </div>
+          <div class="cycle-node">
+            <div class="cycle-icon">📣</div>
+            <h4>Marketing Support</h4>
+            <p>You send us samples. We style and photograph them, then use those assets for national and local marketing — e-commerce, social, and in-store.</p>
+          </div>
+          <div class="cycle-node">
+            <div class="cycle-icon">💰</div>
+            <h4>Rebates &amp; Incentives</h4>
+            <p>Vendors pay 12% quarterly rebates to the co-op. Those rebates flow back to franchisees based on purchase volume — the more they buy from you, the more they earn back.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-block">
+        <h3>Why It Works for Vendors</h3>
+        <p>The flywheel is self-reinforcing. Franchisees are incentivized to buy more from co-op vendors. Higher volume means higher rebates back to them, which means more buying next season. Your sales compound — not because of one good season, but because the system keeps driving volume.</p>
+        <div class="takeaway-bar" style="margin-top: 16px;">Vendor A joined in 2017 at $106K in sales. By 2024 they were doing $1.6M — a 593% increase. That's not an outlier. It's the model working.</div>
+      </div>
+
+    </div>
+  </div>
+  <footer>Mainstream Boutique · MSB Vendor Co-op · Confidential — Shared by Invitation Only</footer>
+</div>
+
+<!-- =================== COMMITMENT PAGE =================== -->
+<div class="page" id="page-commitment">
+  <div class="page-inner">
+    <div class="inner-hero">
+      <div class="eyebrow">Your Commitment</div>
+      <h1>What we ask<br>of co-op vendors.</h1>
+      <p>The co-op is a structured partnership — not a handshake deal. Here's exactly what's required so there are no surprises.</p>
+    </div>
+    <div class="inner-content">
+
+      <div class="content-block">
+        <h3>The Four Commitments</h3>
+        <div class="commit-grid" style="margin-top: 8px;">
+          <div class="commit-card">
+            <div class="commit-icon">💵</div>
+            <h4>Rebate Structure</h4>
+            <p>12% quarterly rebate on prior quarter net purchases, paid within 15 days of invoice date. Late payments carry a 1.5% monthly interest penalty.</p>
+          </div>
+          <div class="commit-card">
+            <div class="commit-icon">📊</div>
+            <h4>Reporting</h4>
+            <p>Quarterly sales reports by store location, submitted to the buying team within 30 days of quarter end. MSB retains audit rights.</p>
+          </div>
+          <div class="commit-card">
+            <div class="commit-icon">🏪</div>
+            <h4>Network Access</h4>
+            <p>You must be willing and able to sell to all Mainstream Boutique locations — both member franchisees and non-member locations — at consistent, agreed pricing.</p>
+          </div>
+          <div class="commit-card">
+            <div class="commit-icon">🤝</div>
+            <h4>Agreement Terms</h4>
+            <p>1-year commitment, auto-renewing. Either party may exit with 30 days written notice. Rebates continue through the termination date.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-block">
+        <h3>Shipping &amp; Order Standards</h3>
+        <p>Co-op vendors are expected to meet standard fulfillment requirements: ship within the order window, include invoice with every shipment, and match the purchase order exactly on style, quantity, size, and color. Unauthorized backorders or over-ships will be returned at vendor expense.</p>
+      </div>
+
+      <div class="content-block">
+        <h3>A Note on Risk</h3>
+        <p>The co-op is structured to reduce your exposure. If a franchisee fails to pay, MSB can request a rebate offset — and if the franchisee later pays, the rebate is restored. You're not chasing individual boutique payments across 55+ locations. The co-op handles that layer.</p>
+      </div>
+
+    </div>
+  </div>
+  <footer>Mainstream Boutique · MSB Vendor Co-op · Confidential — Shared by Invitation Only</footer>
+</div>
+
+<!-- =================== APPLY PAGE =================== -->
+<div class="page" id="page-apply">
+  <div class="page-inner">
+    <div class="inner-hero">
+      <div class="eyebrow">How to Apply</div>
+      <h1>Six steps from<br>conversation to co-op.</h1>
+      <p>The process is straightforward. We move quickly when there's a clear fit — and we're honest when there isn't.</p>
+    </div>
+    <div class="inner-content">
+
+      <div class="content-block">
+        <h3>The Process</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <h4>Mutual Interest</h4>
+              <p>Reach out to Jackie to open the conversation. We'll talk through your brand, your line, and whether there's a natural fit with our assortment needs.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <h4>Review the Agreement</h4>
+              <p>We'll share the co-op vendor agreement for your review. No pressure — we want you to understand exactly what you're committing to before moving forward.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <h4>Evaluation</h4>
+              <p>Our buying team analyzes fit using a vendor matrix — category alignment, capacity, brand positioning, and how your line complements the current co-op assortment.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <h4>Board Review</h4>
+              <p>We present your brand to the co-op board for approval. This step keeps the group intentional and ensures every new vendor strengthens — not dilutes — the co-op.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-body">
+              <h4>Approval &amp; Onboarding</h4>
+              <p>If approved: sign the agreement, get announced to franchisees, and coordinate with our buying and marketing teams to get your line in front of the network.</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">6</div>
+            <div class="step-body">
+              <h4>If Not Approved</h4>
+              <p>We'll give you honest, constructive feedback. Sometimes it's a timing issue, sometimes it's category overlap. We don't leave vendors wondering.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-block">
+        <h3>Start the Conversation</h3>
+        <p>Reach out to Jackie Melcher, our buying lead, directly. She'll get back to you promptly and can answer any questions before you decide whether to move forward.</p>
+        <div style="margin-top: 20px; background: white; border: 1px solid var(--border); border-radius: 8px; padding: 28px; display: flex; align-items: center; gap: 24px;">
+          <div style="width: 52px; height: 52px; background: var(--rose-bg); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;">👤</div>
+          <div>
+            <div style="font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: var(--dark); margin-bottom: 2px;">Jackie Melcher</div>
+            <div style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mid); margin-bottom: 8px;">Buying Team · MSB Co-op</div>
+            <a href="mailto:jmelcher@mainstreamboutique.com" style="color: var(--rose); font-size: 14px; font-weight: 500; text-decoration: none;">jmelcher@mainstreamboutique.com</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <footer>Mainstream Boutique · MSB Vendor Co-op · Confidential — Shared by Invitation Only</footer>
+</div>
+
+<script>
+  function checkPassword() {
+    const input = document.getElementById('gate-input').value;
+    const error = document.getElementById('gate-error');
+    if (input === 'Mainstream2026') {
+      document.getElementById('password-gate').style.display = 'none';
+    } else {
+      error.style.display = 'block';
+      document.getElementById('gate-input').value = '';
+    }
+  }
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('nav-' + id).classList.add('active');
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
